@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "amazon-nova-act-mcp"
+version = "1.20260401234156"
+description = "MCP server for Amazon Nova Act browser automation"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+    {name = "Amazon Nova Act", email = "nova-act@amazon.com"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mcp[cli]>=1.12.0,<2.0.0",
+    "nova-act>=0.1.0",
+    "pydantic>=2.0.0,<3.0.0",
+    "boto3>=1.35.0,<2.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "numpy>=1.26,<2.3",
+    "pandas>=2.0,<2.3",
+    "pillow>=10.0,<12.0",
+    "cryptography>=42.0,<46.0",
+]
+
+[project.scripts]
+nova-act-mcp-server = "amazon_nova_act_mcp.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/amazon-agi-labs/nova-act-mcp-server"
+Repository = "https://github.com/amazon-agi-labs/nova-act-mcp-server"
+Issues = "https://github.com/amazon-agi-labs/nova-act-mcp-server/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/amazon_nova_act_mcp"]
