@@ -1,1 +1,1 @@
-VERSION = "1.0"  # pragma: no cover
+VERSION = "1.20260514125112"  # pragma: no cover

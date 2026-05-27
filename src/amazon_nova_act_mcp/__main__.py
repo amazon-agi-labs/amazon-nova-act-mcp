@@ -50,6 +50,15 @@ def main() -> None:
     parser.add_argument("--prefer-agentcore", action="store_true", help="Set AgentCore as default browser backend")
     parser.add_argument("--skip-validation", action="store_true", help="Skip credential validation steps")
 
+    # Runtime flags
+    parser.add_argument(
+        "--toolsets",
+        nargs="+",
+        default=[],
+        choices=["ui-verification"],
+        help="Enable additional toolsets: ui-verification",
+    )
+
     args = parser.parse_args()
 
     if args.configure:
@@ -73,9 +82,11 @@ def main() -> None:
 
     from amazon_nova_act_mcp.modules.state import initialize
 
-    initialize()  # compute state once; crashes with clear message if no auth
+    initialize(toolsets=args.toolsets)
 
-    from amazon_nova_act_mcp.server import mcp
+    from amazon_nova_act_mcp.server import register_toolsets, mcp
+
+    register_toolsets()
 
     mcp.run()
 

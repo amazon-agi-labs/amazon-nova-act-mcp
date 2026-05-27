@@ -16,6 +16,7 @@ An MCP (Model Context Protocol) server that wraps [Amazon Nova Act](https://aws.
 
 ## Prerequisites
 
+- **macOS or Linux** — Windows support coming soon
 - Python 3.10+
 - [`uv`](https://docs.astral.sh/uv/) — install it with `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - An AWS account with Nova Act access, **or** a `NOVA_ACT_API_KEY`
@@ -62,6 +63,31 @@ When you run `--configure` or `--configure-aws`, you have the option of configur
 
 Follow the steps below if you need to manually set up Nova Act MCP server for your agent.
 
+### Kiro
+
+**Via the Kiro IDE UI:** Navigate to **Kiro → MCP Servers**, click **+ Add**, and paste the config below.
+
+**Via config file:** Edit `~/.kiro/settings/mcp.json` for global use, or `.kiro/settings/mcp.json` for project-specific use.
+```json
+{
+  "mcpServers": {
+    "nova-act-mcp": {
+      "command": "uvx",
+      "args": ["amazon-nova-act-mcp"],
+      "env": {
+        "NOVA_ACT_API_KEY": "${NOVA_ACT_API_KEY}"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+> **Tip:** Use `${VARIABLE_NAME}` syntax to reference environment variables rather than hardcoding credentials.
+
+---
+
 ### Claude Code
 
 Add the server using the Claude Code CLI:
@@ -88,31 +114,6 @@ Verify it's connected by running `claude mcp list`, or typing `/mcp` inside a Cl
 
 ---
 
-### Kiro
-
-**Via the Kiro IDE UI:** Navigate to **Kiro → MCP Servers**, click **+ Add**, and paste the config below.
-
-**Via config file:** Edit `~/.kiro/settings/mcp.json` for global use, or `.kiro/settings/mcp.json` for project-specific use.
-```json
-{
-  "mcpServers": {
-    "nova-act-mcp": {
-      "command": "uvx",
-      "args": ["amazon-nova-act-mcp"],
-      "env": {
-        "NOVA_ACT_API_KEY": "${NOVA_ACT_API_KEY}"
-      },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
-
-> **Tip:** Use `${VARIABLE_NAME}` syntax to reference environment variables rather than hardcoding credentials.
-
----
-
 ## MCP Tools Explained
 
 | Tool | Purpose |
@@ -125,6 +126,45 @@ Verify it's connected by running `claude mcp list`, or typing `/mcp` inside a Cl
 | `screenshot` | Capture screenshot to local path |
 | `session_close` | Terminate a browser session and free resources |
 | `session_list` | List active sessions (for debugging) |
+
+### Verification & Direct Browser Tools
+
+These tools support design verification workflows — checking whether a live web page matches its design specification using deterministic CSS checks. They are **opt-in** and not enabled by default.
+
+**To enable**, add `--toolsets ui-verification` when starting the server:
+
+```bash
+amazon-nova-act-mcp --toolsets ui-verification
+```
+
+Or in your MCP client config:
+```json
+{
+  "mcpServers": {
+    "nova-act": {
+      "command": "uvx",
+      "args": ["amazon-nova-act-mcp", "--toolsets", "ui-verification"]
+    }
+  }
+}
+```
+
+| Tool | Purpose |
+|------|---------|
+| `verify_visual_style` | Check colors, typography, spacing, radii, shadows against CSS rules |
+| `verify_components` | Check component variants, props against CSS rules |
+| `verify_accessibility` | Check ARIA attributes, roles, landmarks, contrast |
+| `verify_project_rules` | Check token usage, conventions, layout rules |
+| `verify_platform_conventions` | Check navigation patterns, page structure |
+| `evaluate_js` | Run arbitrary JavaScript in the page context |
+| `navigate` | Navigate to a URL via Playwright (no model call, instant) |
+| `click` | Click an element by CSS selector (no model call) |
+| `scroll` | Scroll the page or a container up/down (no model call) |
+| `hover` | Hover over an element (no model call) |
+| `press_key` | Press a keyboard key (no model call) |
+| `type_text` | Type text into an input element (no model call) |
+
+The `verify_*` tools accept rules as JSON arrays of `{name, selector, property, constraint}` and write structured results to `.ui-verification/sessions/{session_id}/{category}_assertions.json`. They support merge behavior — subsequent runs update existing results by name.
 
 ### Tool Selection Guide
 
@@ -177,5 +217,11 @@ All behaviour can be tuned via environment variables. The `--configure` and `--c
 ### Overriding Nova Act default settings
 
 Many of the default Nova Act settings can be overridden with environment variables. For example, recording video, setting the logging folder, and setting the model version of Nova Act. Look at the [settings.py](src/amazon_nova_act_mcp/modules/settings.py) for a full list.
+
+For local authenticated browser sessions on macOS, you can also set:
+
+| Variable | Description |
+|---|---|
+| `NOVA_ACT_SYNC_CHROME_PROFILE_ON_STARTUP` | If set to `true`, syncs your Chrome profile copy into `~/.nova-act/chrome-profile` during server startup, without first running `--configure-local-browser`. |
 
 ---

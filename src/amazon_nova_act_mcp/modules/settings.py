@@ -49,6 +49,7 @@ ENV_GOTO_TIMEOUT = "NOVA_ACT_GOTO_TIMEOUT"
 ENV_START_RETRIES = "NOVA_ACT_START_RETRIES"
 ENV_IGNORE_HTTPS_ERRORS = "NOVA_ACT_IGNORE_HTTPS_ERRORS"
 ENV_USER_AGENT = "NOVA_ACT_USER_AGENT"
+ENV_SYNC_CHROME_PROFILE_ON_STARTUP = "NOVA_ACT_SYNC_CHROME_PROFILE_ON_STARTUP"
 
 # S3 export
 ENV_S3_EXPORT_BUCKET = "NOVA_ACT_S3_EXPORT_BUCKET"
@@ -382,6 +383,14 @@ def get_user_agent(explicit: str | None = None) -> str:
     Priority: explicit > NOVA_ACT_USER_AGENT > default Chrome UA
     """
     return _resolve_str(explicit, [ENV_USER_AGENT], DEFAULT_USER_AGENT)
+
+
+def get_sync_chrome_profile_on_startup(explicit: bool | None = None) -> bool:
+    """Check if Chrome profile sync should run during server startup.
+
+    Priority: explicit > NOVA_ACT_SYNC_CHROME_PROFILE_ON_STARTUP > False
+    """
+    return _resolve_bool(explicit, [ENV_SYNC_CHROME_PROFILE_ON_STARTUP], False)
 
 
 def get_max_content_chars(explicit: int | None = None) -> int:

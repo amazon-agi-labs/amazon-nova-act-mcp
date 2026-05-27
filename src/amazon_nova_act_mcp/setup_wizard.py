@@ -30,6 +30,7 @@ import argparse
 import json
 import platform
 import shutil
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -52,12 +53,26 @@ def _detect_install_method() -> str:
         "local" if running from a .venv directory
         "pip" if installed via pip (global or user install)
     """
-    import sys
-
     exe = sys.executable
-    # uvx runs from uv's cache directory
-    if "/.cache/uv/" in exe or "/uv/tools/" in exe or "\\uv\\tools\\" in exe:
-        return "uvx"
+
+    # Ask uv where its directories live, check if we're running from one.
+    # Covers both uvx (cache dir) and uv tool install (tool dir).
+    # This is robust across platforms, uv versions, and custom dirs.
+    uv_bin = shutil.which("uv")
+    if uv_bin:
+        try:
+            for uv_cmd in ([uv_bin, "cache", "dir"], [uv_bin, "tool", "dir"]):
+                result = subprocess.run(
+                    uv_cmd,
+                    capture_output=True, text=True, timeout=5,
+                )
+                if result.returncode == 0:
+                    uv_dir = result.stdout.strip()
+                    if uv_dir and exe.startswith(uv_dir):
+                        return "uvx"
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
     # Local development uses .venv
     if ".venv" in exe:
         return "local"
@@ -84,6 +99,7 @@ from amazon_nova_act_mcp.modules.settings import (
     get_api_key,
     get_s3_export_bucket,
 )
+from amazon_nova_act_mcp.modules.local_browser import sync_chrome_profile
 
 
 def _print_header(title: str) -> None:
@@ -319,15 +335,7 @@ def _sync_chrome_profile() -> tuple[bool, str]:
     Returns:
         Tuple of (success, message)
     """
-    try:
-        from nova_act import rsync_from_default_user_data
-
-        dest_path = Path.home() / ".nova-act" / "chrome-profile"
-        dest_path.mkdir(parents=True, exist_ok=True)
-        rsync_from_default_user_data(str(dest_path))
-        return True, f"Profile synced to {dest_path}"
-    except Exception as exc:
-        return False, str(exc)
+    return sync_chrome_profile()
 
 
 def _read_json_file(path: Path) -> dict[str, Any]:

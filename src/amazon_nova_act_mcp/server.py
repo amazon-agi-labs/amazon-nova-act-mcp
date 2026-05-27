@@ -41,6 +41,7 @@ from amazon_nova_act_mcp.modules.session import (
 )
 from amazon_nova_act_mcp.modules.settings import IDLE_TTL_SECONDS
 from amazon_nova_act_mcp.modules.state import BrowserMode, get_state
+from amazon_nova_act_mcp.modules.toolsets import get_toolset
 
 mcp = FastMCP("amazon-nova-act-mcp")
 
@@ -505,3 +506,14 @@ async def session_list() -> dict[str, Any]:
         "count": len(sessions),
         "sessions": sessions,
     }
+
+
+# =============================================================================
+# 9. Optional toolsets (registered via --toolsets CLI flag)
+# =============================================================================
+
+
+def register_toolsets() -> None:
+    for name in get_state().active_toolsets:
+        for tool_fn in get_toolset(name).tools:
+            mcp.tool()(tool_fn)
