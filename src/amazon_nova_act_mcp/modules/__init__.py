@@ -1,5 +1,7 @@
-"""Internal modules for Nova Act MCP Server."""
+"""Internal modules for Nova Act MCP Server.
 
-from amazon_nova_act_mcp.modules import agentcore, probe, session, settings, state
+Keep package import side effects minimal. Submodules are imported lazily by
+callers instead of eagerly pulling in heavy dependencies such as boto3.
+"""
 
-__all__ = ["agentcore", "probe", "session", "settings", "state"]
+__all__ = ["agentcore", "local_browser", "probe", "session", "settings", "state"]

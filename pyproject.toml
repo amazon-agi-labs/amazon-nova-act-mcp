@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "amazon-nova-act-mcp"
-version = "1.0"
+version = "1.20260514125112"
 description = "MCP server for Amazon Nova Act browser automation"
 readme = "README.md"
 license = "Apache-2.0"

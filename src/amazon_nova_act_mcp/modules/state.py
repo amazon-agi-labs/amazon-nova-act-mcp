@@ -93,6 +93,9 @@ class ServerState:
     # -- Content truncation --
     max_content_chars: int = 50_000
 
+    # -- Toolsets --
+    active_toolsets: tuple[str, ...] = ()
+
 
 # =============================================================================
 # Auth detection
@@ -161,7 +164,7 @@ def get_state() -> ServerState:
     return _state
 
 
-def initialize() -> ServerState:
+def initialize(toolsets: list[str] | None = None) -> ServerState:
     """Evaluate all settings and credentials once. Call at startup.
 
     Reads env vars via settings.get_*(), probes AWS credentials,
@@ -171,6 +174,7 @@ def initialize() -> ServerState:
     """
     global _state  # noqa: PLW0603
 
+    from amazon_nova_act_mcp.modules.local_browser import sync_chrome_profile
     from amazon_nova_act_mcp.modules.settings import (
         get_agentcore_browser_id,
         get_agentcore_browser_name,
@@ -191,11 +195,19 @@ def initialize() -> ServerState:
         get_probe_timeout,
         get_record_video,
         get_start_retries,
+        get_sync_chrome_profile_on_startup,
         get_user_agent,
         get_verify_ssl,
         get_workflow_definition_name,
         has_api_key,
     )
+
+    if get_sync_chrome_profile_on_startup():
+        success, message = sync_chrome_profile()
+        if success:
+            LOGGER.info("Runtime Chrome profile sync completed: %s", message)
+        else:
+            LOGGER.warning("Runtime Chrome profile sync failed: %s", message)
 
     # Resolve all settings from env vars
     api_key = get_api_key()
@@ -243,6 +255,7 @@ def initialize() -> ServerState:
         user_agent=get_user_agent(),
         local_browser_configured=get_local_browser_configured(),
         max_content_chars=get_max_content_chars(),
+        active_toolsets=tuple(toolsets or []),
     )
 
     _state = state
